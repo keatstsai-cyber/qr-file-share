@@ -1,0 +1,58 @@
+{
+  "name": "qr-file-share",
+  "version": "1.0.0",
+  "description": "Windows desktop file sharing tool built with Electron and Express.",
+  "main": "main.js",
+  "author": "Codex",
+  "license": "MIT",
+  "scripts": {
+    "dev": ".\\node_modules\\.bin\\electron.cmd .",
+    "start": ".\\node_modules\\.bin\\electron.cmd .",
+    "build": ".\\node_modules\\.bin\\electron-builder.cmd --win"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.codex.qrfileshare",
+    "productName": "Keats的文件分享站",
+    "asar": true,
+    "directories": {
+      "output": "../../02_outputs/dist",
+      "buildResources": "assets"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "files": [
+      "main.js",
+      "logger.js",
+      "preload.js",
+      "server.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

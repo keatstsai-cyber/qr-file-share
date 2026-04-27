@@ -1,0 +1,39 @@
+[
+  {
+    "id": "LOG-CF28BB9A19",
+    "timestamp": "2026-04-27T05:10:48.213Z",
+    "level": "INFO",
+    "source": "Service",
+    "message": "本地服务已启动：8000",
+    "details": {
+      "apiBase": "http://127.0.0.1:8000"
+    }
+  },
+  {
+    "id": "LOG-F355E017A9",
+    "timestamp": "2026-04-27T05:10:48.517Z",
+    "level": "INFO",
+    "source": "Settings",
+    "message": "配置已更新",
+    "details": {
+      "previous": {
+        "baseDownloadUrl": "",
+        "uploadLimitMB": 100,
+        "cloudflaredPath": ""
+      },
+      "current": {
+        "baseDownloadUrl": "",
+        "uploadLimitMB": 120,
+        "cloudflaredPath": ""
+      }
+    }
+  },
+  {
+    "id": "LOG-4ABD538F60",
+    "timestamp": "2026-04-27T05:10:48.590Z",
+    "level": "INFO",
+    "source": "Service",
+    "message": "本地服务已停止",
+    "details": null
+  }
+]

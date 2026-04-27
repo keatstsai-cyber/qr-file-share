@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keats的文件分享站</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">K</div>
+          <div class="brand-divider"></div>
+          <h1>Keats的文件分享站</h1>
+        </div>
+        <div class="topbar-actions" aria-hidden="true">
+          <button class="icon-only-button" type="button" tabindex="-1">
+            <span class="material-symbols-outlined">notifications</span>
+          </button>
+          <button class="icon-only-button" type="button" tabindex="-1">
+            <span class="material-symbols-outlined">help_outline</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="sidebar-brand">
+            <div class="sidebar-brand-title">Keats Share</div>
+            <div class="sidebar-brand-subtitle">Local Service Active</div>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="主导航">
+            <button class="sidebar-link active" type="button" data-view="transfer">
+              <span class="material-symbols-outlined">swap_horiz</span>
+              <span>传输列表</span>
+            </button>
+            <button class="sidebar-link" type="button" data-view="settings">
+              <span class="material-symbols-outlined">settings</span>
+              <span>管理设置</span>
+            </button>
+            <button class="sidebar-link" type="button" data-view="logs">
+              <span class="material-symbols-outlined">receipt_long</span>
+              <span>运行日志</span>
+            </button>
+          </nav>
+        </aside>
+
+        <main class="main-content">
+          <section class="page-view active" data-view-panel="transfer">
+            <div class="content-grid">
+              <section class="left-column">
+                <article class="card config-card">
+                  <div class="card-title-row">
+                    <div class="card-title-group">
+                      <span class="material-symbols-outlined card-title-icon">settings</span>
+                      <h2>分享配置</h2>
+                    </div>
+                  </div>
+
+                  <div class="status-overview">
+                    <span class="status-label">服务状态</span>
+                    <span id="tunnelBadge" class="pill danger">检测中</span>
+                  </div>
+
+                  <p id="tunnelHint" class="status-description">正在检测 Cloudflare 状态…</p>
+
+                  <div class="button-stack">
+                    <button id="startTunnelButton" class="primary-button" type="button">一键启动 Cloudflare</button>
+                    <button id="stopTunnelButton" class="secondary-button" type="button">停止公网分享</button>
+                  </div>
+
+                  <label class="field">
+                    <span>当前公网地址</span>
+                    <input id="publicUrlInput" type="text" readonly placeholder="启动后会自动显示公网地址" />
+                  </label>
+
+                  <details class="log-panel" open>
+                    <summary>
+                      <span>查看 Cloudflare 日志</span>
+                      <span class="material-symbols-outlined">expand_more</span>
+                    </summary>
+                    <pre id="tunnelLogOutput">等待日志输出…</pre>
+                  </details>
+                </article>
+
+                <article class="card settings-card">
+                  <div class="card-title-row">
+                    <div class="card-title-group">
+                      <span class="material-symbols-outlined card-title-icon">tune</span>
+                      <h2>连接设置</h2>
+                    </div>
+                  </div>
+
+                  <label class="field">
+                    <span>基础下载地址</span>
+                    <input id="baseUrlInput" type="text" placeholder="例如：http://192.168.1.23:8000" />
+                  </label>
+
+                  <label class="field">
+                    <span>上传大小限制</span>
+                    <div class="inline-input">
+                      <input id="uploadLimitInput" type="number" min="1" max="1024" step="1" />
+                      <span class="inline-unit">MB</span>
+                    </div>
+                  </label>
+
+                  <label class="field">
+                    <span>cloudflared.exe 路径</span>
+                    <input id="cloudflaredPathInput" type="text" placeholder="手动选择 cloudflared.exe" />
+                  </label>
+
+                  <div class="settings-actions">
+                    <button id="pickCloudflaredButton" class="secondary-button" type="button">选择程序</button>
+                    <button id="saveConfigButton" class="primary-button" type="button">保存配置</button>
+                  </div>
+                </article>
+              </section>
+
+              <section class="right-column">
+                <article class="status-card">
+                  <div class="status-card-left">
+                    <div class="status-indicator">
+                      <span id="statusDot" class="status-dot online"></span>
+                    </div>
+                    <div class="status-card-copy">
+                      <div id="statusText" class="status-card-title">本地服务运行中</div>
+                      <div class="status-card-lines">
+                        <p id="statusMeta">服务地址：http://127.0.0.1:8000</p>
+                        <p id="serviceStartTime">启动时间：</p>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="panel-card upload-card">
+                  <div class="panel-header">
+                    <h2>上传文件</h2>
+                    <span class="panel-meta">支持：文档 / 表格 / 图片 / 压缩包（不含 exe）</span>
+                  </div>
+
+                  <div id="dropZone" class="drop-zone" tabindex="0">
+                    <input id="fileInput" type="file" accept=".doc,.docx,.pdf,.ppt,.pptx,.md,.png,.jpg,.jpeg,.webp,.txt,.csv,.xls,.xlsx,.zip" hidden />
+                    <div class="drop-inner">
+                      <div class="drop-illustration">
+                        <span class="material-symbols-outlined">cloud_upload</span>
+                      </div>
+                      <div class="drop-copy">
+                        <h3>拖拽文件到这里，或点击选择文件</h3>
+                        <p>单文件上传，默认最大 100MB</p>
+                      </div>
+                      <button id="pickFileButton" class="primary-button upload-choose-button" type="button">选择文件</button>
+                    </div>
+                  </div>
+
+                  <p id="messageBar" class="message-bar" aria-live="polite"></p>
+                </article>
+
+                <article class="panel-card files-card">
+                  <div class="panel-header">
+                    <h2>已上传文件</h2>
+                    <button id="refreshFilesButton" class="text-action-button" type="button">
+                      <span class="material-symbols-outlined">sync</span>
+                      <span>刷新列表</span>
+                    </button>
+                  </div>
+
+                  <div class="files-table">
+                    <div class="files-table-header">
+                      <span>文件名</span>
+                      <span>上传时间</span>
+                      <span>大小</span>
+                      <span>操作</span>
+                    </div>
+                    <div id="fileList" class="files-table-body"></div>
+                  </div>
+
+                  <div class="files-footer">
+                    <span id="fileCount">共 0 个文件</span>
+                    <span id="filesTotalSize">总大小：0 B</span>
+                  </div>
+                </article>
+
+                <article class="service-card">
+                  <div class="service-card-header">
+                    <div class="service-state">
+                      <span class="service-state-dot"></span>
+                      <span>本地服务运行中</span>
+                    </div>
+                    <button id="copyServiceUrlButton" class="icon-only-button subtle-icon-button" type="button" aria-label="复制本地服务地址">
+                      <span class="material-symbols-outlined">content_copy</span>
+                    </button>
+                  </div>
+                  <p id="localServiceUrl">http://127.0.0.1:8000</p>
+                </article>
+              </section>
+            </div>
+          </section>
+
+          <section class="page-view" data-view-panel="settings">
+            <div class="single-page-shell">
+              <div class="single-page-header">
+                <div>
+                  <p class="single-page-kicker">Management</p>
+                  <h2>管理设置</h2>
+                </div>
+                <span class="single-page-meta">配置分享站的基础参数、安全策略及公网穿透服务</span>
+              </div>
+
+              <div class="settings-design-grid">
+                <article class="card settings-design-card">
+                  <div class="settings-card-title">
+                    <span class="material-symbols-outlined">share</span>
+                    <h3>分享设置</h3>
+                  </div>
+                  <div class="settings-form-grid">
+                    <label class="design-field wide-field">
+                      <span>基础下载地址</span>
+                      <input id="settingsBaseUrlInput" type="text" placeholder="http://192.168.1.100:8000" />
+                    </label>
+                    <label class="design-field">
+                      <span>默认端口</span>
+                      <input id="settingsPortInput" type="text" readonly />
+                    </label>
+                    <label class="design-field">
+                      <span>上传大小限制 (MB)</span>
+                      <input id="settingsUploadLimitInput" type="number" min="1" max="1024" step="1" />
+                    </label>
+                    <label class="design-field wide-field">
+                      <span>允许的文件类型</span>
+                      <input id="settingsAllowedTypesInput" type="text" placeholder="jpg, png, zip, pdf" />
+                    </label>
+                  </div>
+                </article>
+
+                <article class="card settings-design-card">
+                  <div class="settings-card-title">
+                    <span class="material-symbols-outlined">cloud</span>
+                    <h3>Cloudflare 设置</h3>
+                  </div>
+                  <div class="settings-form-grid">
+                    <label class="design-field wide-field">
+                      <span>cloudflared.exe 路径</span>
+                      <div class="design-inline-field">
+                        <input id="settingsCloudflaredPathInput" type="text" readonly />
+                        <button id="settingsPickCloudflaredButton" class="mini-outline-button" type="button">浏览</button>
+                      </div>
+                    </label>
+                    <div class="design-toggle-row wide-field">
+                      <span>自动启动公网分享</span>
+                      <button id="settingsAutoStartToggle" class="toggle-preview" type="button" aria-label="切换自动启动公网分享"></button>
+                    </div>
+                    <div class="status-pair-grid wide-field">
+                      <div class="mini-status-tile">
+                        <span>Tunnel 状态</span>
+                        <strong id="settingsTunnelStatus">IDLE</strong>
+                      </div>
+                      <div class="mini-status-tile">
+                        <span>当前公网地址</span>
+                        <strong id="settingsPublicUrl">未连接</strong>
+                      </div>
+                    </div>
+                    <button id="settingsTestTunnelButton" class="full-preview-button" type="button">测试连接</button>
+                  </div>
+                </article>
+
+                <article class="card settings-design-card">
+                  <div class="settings-card-title">
+                    <span class="material-symbols-outlined">security</span>
+                    <h3>下载安全</h3>
+                  </div>
+                  <div class="settings-stack">
+                    <div class="design-check-row">
+                      <span>下载链接是否长期有效</span>
+                      <button id="settingsKeepLinksToggle" class="checkbox-preview" type="button" aria-label="切换下载链接是否长期有效"></button>
+                    </div>
+                    <label class="design-field wide-field">
+                      <span>可选访问密码</span>
+                      <input type="password" placeholder="暂不启用密码" disabled />
+                    </label>
+                    <div class="design-check-row">
+                      <span>允许删除后立即失效</span>
+                      <button id="settingsDeleteInvalidationToggle" class="checkbox-preview" type="button" aria-label="切换允许删除后立即失效"></button>
+                    </div>
+                    <div class="design-select-row">
+                      <span>自动清理过期文件</span>
+                      <select id="settingsCleanupExpirySelect" class="settings-select">
+                        <option value="24">24 小时后</option>
+                        <option value="72">3 天后</option>
+                        <option value="168">7 天后</option>
+                        <option value="720">30 天后</option>
+                      </select>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="card settings-design-card">
+                  <div class="settings-card-title">
+                    <span class="material-symbols-outlined">storage</span>
+                    <h3>本地存储</h3>
+                  </div>
+                  <div class="settings-stack">
+                    <label class="design-field wide-field">
+                      <span>上传目录</span>
+                      <div class="design-inline-field">
+                        <input id="settingsUploadsDirInput" type="text" readonly />
+                        <button id="settingsOpenUploadsDirButton" class="mini-outline-button" type="button">打开目录</button>
+                        <button id="settingsPickUploadsDirButton" class="mini-outline-button" type="button">更改</button>
+                      </div>
+                    </label>
+                    <label class="design-field wide-field">
+                      <span>数据文件位置</span>
+                      <div class="design-inline-field">
+                        <input id="settingsFilesDbPathInput" type="text" readonly />
+                        <button id="settingsPickFilesDbPathButton" class="mini-outline-button" type="button">迁移</button>
+                      </div>
+                    </label>
+                    <div class="storage-meter">
+                      <div class="storage-bar"><div id="settingsStorageFill" class="storage-fill"></div></div>
+                      <div class="storage-meta">
+                        <span>磁盘剩余空间</span>
+                        <span id="settingsStorageMeta">0 GB / 0 GB</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <div class="settings-footer-bar">
+                <div class="settings-footer-note">
+                  <span class="material-symbols-outlined">info</span>
+                  <span id="settingsLastSavedText">最后保存时间：未保存</span>
+                </div>
+                <div class="settings-footer-actions">
+                  <button id="settingsResetButton" class="secondary-button" type="button">恢复默认设置</button>
+                  <button id="settingsSaveButton" class="primary-button" type="button">保存配置</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page-view" data-view-panel="logs">
+            <div class="single-page-shell">
+              <div class="single-page-header">
+                <div>
+                  <p class="single-page-kicker">Logs</p>
+                  <h2>运行日志</h2>
+                </div>
+                <div class="logs-header-actions">
+                  <input id="logsSearchInput" class="logs-search-input" type="text" placeholder="搜索日志条目..." />
+                  <span class="single-page-meta">查看最近上传、网络、认证和服务运行情况</span>
+                </div>
+              </div>
+
+              <div class="logs-summary-grid">
+                <article class="card summary-metric-card">
+                  <span>本地服务状态</span>
+                  <div><i id="logsServiceDot" class="summary-dot online"></i><strong id="logsServiceStatusText">Online</strong></div>
+                </article>
+                <article class="card summary-metric-card">
+                  <span>Cloudflare 状态</span>
+                  <div><i id="logsTunnelDot" class="summary-dot online"></i><strong id="logsTunnelStatusText">Normal</strong></div>
+                </article>
+                <article class="card summary-metric-card">
+                  <span>最近上传次数</span>
+                  <div><strong id="logsRecentUploads" class="metric-number">0</strong></div>
+                </article>
+                <article class="card summary-metric-card">
+                  <span>最近错误数量</span>
+                  <div><strong id="logsRecentErrors" class="metric-number muted-number">0</strong></div>
+                </article>
+              </div>
+
+              <article class="panel-card logs-filter-bar">
+                <div class="logs-filter-left">
+                  <div class="segmented-preview">
+                    <button class="active" type="button" data-log-level="ALL">全部</button>
+                    <button type="button" data-log-level="INFO">信息</button>
+                    <button type="button" data-log-level="WARN">警告</button>
+                    <button type="button" data-log-level="ERROR">错误</button>
+                  </div>
+                  <select id="logsRangeSelect" class="time-range-select">
+                    <option value="1">最近 1 小时</option>
+                    <option value="24">最近 24 小时</option>
+                    <option value="168">最近 7 天</option>
+                  </select>
+                </div>
+                <div class="logs-filter-right">
+                  <button id="logsExportButton" class="mini-outline-button" type="button">导出日志</button>
+                  <button id="logsClearButton" class="mini-danger-button" type="button">清空显示</button>
+                </div>
+              </article>
+
+              <div class="logs-main-grid">
+                <article class="panel-card logs-table-card">
+                  <div class="logs-table-header">
+                    <span>时间</span>
+                    <span>级别</span>
+                    <span>来源</span>
+                    <span>内容</span>
+                  </div>
+                  <div id="logsTableBody" class="logs-table-body"></div>
+                  <div class="logs-pagination">
+                    <span id="logsPaginationText">显示 0 / 共 0 条</span>
+                    <div class="pagination-buttons">
+                      <button class="mini-outline-button" type="button" disabled>上一页</button>
+                      <button class="mini-outline-button" type="button" disabled>下一页</button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="panel-card log-detail-card">
+                  <div class="log-detail-header">
+                    <h3>日志详细信息</h3>
+                  </div>
+                  <div id="logDetailBody" class="log-detail-body">
+                    <div class="detail-block">
+                      <span>Event ID</span>
+                      <p id="logDetailId">-</p>
+                    </div>
+                    <div class="detail-block">
+                      <span>Timestamp</span>
+                      <p id="logDetailTimestamp">-</p>
+                    </div>
+                    <div class="detail-block">
+                      <span>Full Message</span>
+                      <pre id="logDetailMessage">{}</pre>
+                    </div>
+                    <div class="detail-block">
+                      <span>Origin Node</span>
+                      <p id="logDetailSource">-</p>
+                    </div>
+                  </div>
+                  <div class="log-detail-footer">
+                    <button id="logsTraceSourceButton" class="primary-button compact-primary" type="button">追踪此来源</button>
+                    <button id="logsCopyDetailButton" class="icon-only-button subtle-icon-button" type="button">
+                      <span class="material-symbols-outlined">content_copy</span>
+                    </button>
+                  </div>
+                </article>
+              </div>
+
+              <article class="panel-card chart-preview-card">
+                <div class="chart-preview-header">
+                  <h3>系统负载趋势</h3>
+                  <div class="chart-legend">
+                    <span><i class="legend-blue"></i>访问请求</span>
+                    <span><i class="legend-gray"></i>传输负载</span>
+                  </div>
+                </div>
+                <div class="bar-chart-preview">
+                  <span class="bar muted" style="height: 26%"></span>
+                  <span class="bar muted" style="height: 34%"></span>
+                  <span class="bar blue" style="height: 50%"></span>
+                  <span class="bar blue" style="height: 64%"></span>
+                  <span class="bar muted" style="height: 74%"></span>
+                  <span class="bar blue" style="height: 100%"></span>
+                  <span class="bar muted" style="height: 78%"></span>
+                  <span class="bar muted" style="height: 46%"></span>
+                  <span class="bar blue" style="height: 40%"></span>
+                  <span class="bar blue" style="height: 66%"></span>
+                  <span class="bar muted" style="height: 25%"></span>
+                  <span class="bar blue" style="height: 72%"></span>
+                  <span class="bar blue" style="height: 53%"></span>
+                  <span class="bar muted" style="height: 33%"></span>
+                  <span class="bar muted" style="height: 45%"></span>
+                  <span class="bar blue" style="height: 61%"></span>
+                </div>
+                <div class="chart-axis-labels">
+                  <span>14:00</span>
+                  <span>14:05</span>
+                  <span>14:10</span>
+                  <span>14:15</span>
+                  <span>14:20</span>
+                </div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <template id="fileCardTemplate">
+      <article class="file-row">
+        <div class="file-name-cell">
+          <span class="material-symbols-outlined file-type-icon"></span>
+          <span class="file-name"></span>
+        </div>
+        <div class="file-time-cell"></div>
+        <div class="file-size-cell"></div>
+        <div class="file-actions-cell">
+          <button class="icon-action qr-button" type="button" aria-label="分享文件">
+            <span class="material-symbols-outlined">share</span>
+          </button>
+          <button class="icon-action delete-button" type="button" aria-label="删除文件">
+            <span class="material-symbols-outlined">delete_outline</span>
+          </button>
+          <input class="link-input" type="text" readonly hidden />
+        </div>
+      </article>
+    </template>
+
+    <div id="qrModal" class="modal-overlay hidden" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+        <div class="modal-header">
+          <h2 id="qrModalTitle">文件二维码</h2>
+          <button id="closeQrModalButton" class="icon-only-button subtle-icon-button" type="button" aria-label="关闭">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div class="modal-file-pill">
+          <span id="qrModalFileTypeIcon" class="material-symbols-outlined modal-file-icon">picture_as_pdf</span>
+          <span id="qrModalFileName" class="modal-file-name"></span>
+          <span id="qrModalFileType" class="modal-file-type-label" hidden>PDF</span>
+        </div>
+
+        <div class="modal-qr-frame">
+          <img id="qrModalImage" class="modal-qr-image" alt="文件二维码" />
+        </div>
+
+        <div class="modal-copy">
+          <p class="modal-copy-strong">扫描上方二维码即可下载文件</p>
+          <p class="modal-copy-subtle">链接长期有效</p>
+          <button id="copyLinkButton" class="copy-link-button" type="button">复制下载链接</button>
+          <input id="qrModalLink" type="text" hidden readonly />
+        </div>
+
+        <div class="modal-footer">
+          <button id="saveQrButton" class="primary-button" type="button">保存二维码</button>
+          <button id="closeQrModalSecondaryButton" class="secondary-button" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="deleteModal" class="modal-overlay hidden" aria-hidden="true">
+      <div class="delete-modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="delete-modal-header">
+          <div class="delete-modal-title-group">
+            <div class="delete-icon-badge">
+              <span class="material-symbols-outlined">delete_forever</span>
+            </div>
+            <h2 id="deleteModalTitle">确认删除文件</h2>
+          </div>
+          <button id="closeDeleteModalButton" class="icon-only-button subtle-icon-button" type="button" aria-label="关闭">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="delete-modal-body">
+          <p id="deleteModalMessage" class="delete-modal-message">确认删除文件吗？</p>
+          <div class="delete-warning-box">
+            <span class="material-symbols-outlined">info</span>
+            <p>删除后，该文件的下载链接将立即失效</p>
+          </div>
+        </div>
+        <div class="delete-modal-footer">
+          <button id="cancelDeleteButton" class="delete-cancel-button" type="button">取消</button>
+          <button id="confirmDeleteButton" class="delete-confirm-button" type="button">确定删除</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
